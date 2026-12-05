@@ -47,8 +47,11 @@
     // deduction across the phase-in range. For a specified service business only (1-p) of QBI
     // counts AND the wage-limit reduction applies: 20% x QBI x (1-p)^2. Otherwise 20% x QBI x (1-p).
     const phase = Math.min(1, Math.max(0, (pre - QBI_THRESHOLD[status]) / QBI_RANGE[status]));
-    let qbi = Math.min(qbiIncome * 0.2 * (1 - phase) * (sstb ? (1 - phase) : 1), pre * 0.2);
-    if (qbiIncome >= QBI_MIN_BASE) qbi = Math.max(qbi, QBI_MIN);   // sec. 199A(i) minimum, not capped
+    // A specified service business above the threshold only counts the applicable percentage
+    // (1-p) of its QBI, and none of it once fully phased out (sec. 199A(d)(3)).
+    const qbiCounted = qbiIncome * (sstb ? (1 - phase) : 1);
+    let qbi = Math.min(qbiCounted * 0.2 * (1 - phase), pre * 0.2);
+    if (qbiCounted >= QBI_MIN_BASE) qbi = Math.max(qbi, QBI_MIN);  // sec. 199A(i) minimum, not capped
     const taxable = Math.max(0, pre - qbi);
     const income = taxable > 0 ? bracketTax(taxable, BR[status]) : 0;
     const addlMed = addlWages + addlSE;
@@ -81,9 +84,9 @@
     const state = Math.max(0, net - f.se / 2) * stateRate;
     const stateQuarterly = state / 4;
 
-    // Set-aside: only the tax the freelance income ADDS, as a share of profit
+    // Set-aside: only the tax the freelance income ADDS, as a share of each gross client payment
     const bizTax = Math.max(0, f.tax - base.tax) + state;
-    const setAside = net > 0 ? Math.min(1, bizTax / net) : 0;
+    const setAside = net > 0 && gross > 0 ? Math.min(1, bizTax / gross) : 0;
     const wageShortfall = Math.max(0, base.tax - withheld);         // withholding too low for wages alone
 
     return { net, se: f.se, ss: f.ss, med: f.med, addlMed: f.addlMed, addlWithheld: f.addlWithheld,

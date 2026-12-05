@@ -30,6 +30,8 @@ const checks = [
   ['0.9% employer withholding on wages over 200k counts as paid = 540', Math.round(estimate({ gross: 50000, w2: 260000 }).addlWithheld), 540],
   ['Additional Medicare on wages + SE = 540 + 416', Math.round(estimate({ gross: 50000, w2: 260000 }).addlMed), 956],
   ['set-aside excludes tax on wages (w2 70k, no withholding)', estimate({ gross: 40000, w2: 70000 }).setAside < 0.35, true],
+  ['no $415 QBI minimum for a professional service past the phase-out', estimate({ gross: 400000, sstb: true }).qbi, 0],
+  ['set-aside is a share of gross payments (60k, 10k expenses)', Math.round(estimate({ gross: 60000, expenses: 10000 }).setAside * 1000), Math.round(estimate({ gross: 60000, expenses: 10000 }).bizTax / 60 )],
   ['wage shortfall flagged when withholding < wage tax', estimate({ gross: 40000, w2: 70000, withheld: 2000 }).wageShortfall > 0, true],
 ];
 for (const [label, got, want] of checks) { const p = got === want; ok += p; console.log(p ? 'PASS' : 'FAIL', label, got); }
