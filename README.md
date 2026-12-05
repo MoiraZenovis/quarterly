@@ -24,6 +24,9 @@ Assumes the filer is the one with the freelance income. Not covered: credits, it
 ## Want it to update all year?
 The [2027 Freelancer Tax Tracker](https://moirazenova.gumroad.com/l/freelancer-tax-tracker-2027) spreadsheet uses the same 2027 rules (QBI phase-out, Additional Medicare, safe harbor) on your logged payments and expenses, and tells you how much to set aside each time you get paid. It is a separate product with its own tests; see its Start Here tab for what it covers.
 
+## How it was made
+The code was written with an AI coding assistant. The 2027 figures come from IRS Rev. Proc. 2026-35 and the SSA wage-base announcement, and `test.js` checks the results against hand-worked cases and a separate reference model.
+
 *A planning tool, not tax advice.*
 
 MIT licensed.
