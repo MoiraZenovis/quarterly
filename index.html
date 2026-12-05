@@ -42,16 +42,17 @@ label{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
 .hint{display:block;font-size:13px;color:var(--muted);margin-top:5px}
 .money{position:relative}
 .money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
-input[type=text],input[type=number]{width:100%;font:500 17px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);background:#fff;border:1px solid #cfc7b6;border-radius:9px;padding:11px 12px}
+input[type=text]:disabled{background:#f1ede4;color:#5f5a4e}
+input[type=text],input[type=number]{width:100%;font:500 17px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);background:#fff;border:1px solid #8a826f;border-radius:9px;padding:11px 12px}
 .money input{padding-left:26px}
 .money.pct span{left:auto;right:12px}
 .money.pct input{padding-left:12px;padding-right:28px}
-input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:3px solid #9cc3b1;outline-offset:1px;border-color:var(--green)}
-.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cfc7b6;border-radius:10px;overflow:hidden;background:#fff}
+input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:3px solid #1f5c45;outline-offset:1px;border-color:var(--green)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #8a826f;border-radius:10px;overflow:hidden;background:#fff}
 .seg label{margin:0;font-weight:500;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg span{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:10px 8px;font-size:15px}
-.seg label+label span{border-left:1px solid #cfc7b6}
+.seg label+label span{border-left:1px solid #8a826f}
 .seg input:checked+span{background:var(--green);color:#fff}
 .check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
 .check input{margin-top:4px;width:17px;height:17px;accent-color:var(--green)}
@@ -144,13 +145,13 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
         <div class="row">
           <div class="field">
             <label for="gross">Expected 1099 income</label>
-            <div class="money"><span>$</span><input id="gross" type="text" inputmode="decimal" value="72,000"></div>
-            <span class="hint">Before expenses and fees.</span>
+            <div class="money"><span>$</span><input id="gross" type="text" inputmode="decimal" value="72,000" aria-describedby="g-h"></div>
+            <span class="hint" id="g-h">Before expenses and fees.</span>
           </div>
           <div class="field">
             <label for="expenses">Business expenses</label>
-            <div class="money"><span>$</span><input id="expenses" type="text" inputmode="decimal" value="6,500"></div>
-            <span class="hint">Software, equipment, platform fees, half of meals.</span>
+            <div class="money"><span>$</span><input id="expenses" type="text" inputmode="decimal" value="6,500" aria-describedby="e-h"></div>
+            <span class="hint" id="e-h">Software, equipment, platform fees, half of meals.</span>
           </div>
         </div>
         <div class="field">
@@ -167,13 +168,20 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
         <div class="inner">
           <div class="row">
             <div class="field">
-              <label for="w2">W-2 wages (yours or a spouse's)</label>
-              <div class="money"><span>$</span><input id="w2" type="text" inputmode="decimal" value="0"></div>
+              <label for="w2">Your W-2 wages</label>
+              <div class="money"><span>$</span><input id="w2" type="text" inputmode="decimal" value="0" aria-describedby="w2-h"></div>
+              <span class="hint" id="w2-h">Salary from your own job, for all of 2027.</span>
             </div>
             <div class="field">
-              <label for="withheld">Federal tax withheld from W-2</label>
-              <div class="money"><span>$</span><input id="withheld" type="text" inputmode="decimal" value="0"></div>
+              <label for="spouseW2">Spouse's W-2 wages</label>
+              <div class="money"><span>$</span><input id="spouseW2" type="text" inputmode="decimal" value="0" aria-describedby="sw-h" disabled></div>
+              <span class="hint" id="sw-h">Only for married filing jointly.</span>
             </div>
+          </div>
+          <div class="field">
+            <label for="withheld">Federal tax withheld in 2027</label>
+            <div class="money"><span>$</span><input id="withheld" type="text" inputmode="decimal" value="0" aria-describedby="wh-h"></div>
+            <span class="hint" id="wh-h">Expected for the whole year from all W-2 jobs on this return, not just to date.</span>
           </div>
           <div class="row">
             <div class="field">
@@ -184,7 +192,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
             <div class="field">
               <label for="lastYearTax">Your total 2026 tax</label>
               <div class="money"><span>$</span><input id="lastYearTax" type="text" inputmode="decimal" value="0" aria-describedby="ly-h"></div>
-              <span class="hint" id="ly-h">Line 24 of your 2026 Form 1040. Leave 0 if you don't know it.</span>
+              <span class="hint" id="ly-h">The "total tax" line of your 2026 Form 1040. Leave 0 if you don't know it.</span>
             </div>
           </div>
           <div class="field">
@@ -194,20 +202,22 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
       </details>
     </form>
 
-    <aside class="receipt" aria-live="polite" aria-labelledby="r-h">
+    <aside class="receipt" aria-labelledby="r-h">
       <h2 id="r-h">Your 2027 estimate</h2>
-      <p class="sub">Federal plus your state rate, for the full year</p>
+      <p class="sub">For the full year. An estimate, not tax advice.</p>
       <ul class="lines">
         <li><span>Self-employment tax</span><span id="o-se">–</span></li>
         <li><span>Federal income tax</span><span id="o-it">–</span></li>
-        <li><span>State income tax</span><span id="o-st">–</span></li>
-        <li class="minus"><span>Already withheld</span><span id="o-wh">–</span></li>
-        <li class="total"><span>Still to pay for 2027</span><span id="o-tot">–</span></li>
+        <li id="o-am-row" hidden><span>Additional Medicare tax (0.9%)</span><span id="o-am">–</span></li>
+        <li class="minus"><span>Withheld from W-2 pay</span><span id="o-wh">–</span></li>
+        <li class="total"><span>Federal tax still to pay</span><span id="o-tot">–</span></li>
+        <li><span>State income tax (paid to your state)</span><span id="o-st">–</span></li>
       </ul>
-      <div class="big">
-        <div class="k">Pay each quarter</div>
+      <div class="big" aria-live="polite" aria-atomic="true">
+        <div class="k">Send the IRS each quarter</div>
         <div class="v" id="o-q">–</div>
-        <div class="n" id="o-qn">Four equal payments keep you clear of the underpayment penalty.</div>
+        <div class="n" id="o-qn">Paying this by each due date generally avoids the IRS underpayment penalty.</div>
+        <div class="n" id="o-sq" hidden></div>
       </div>
       <div class="due" aria-label="2027 due dates">
         <div class="stamp"><b>Q1</b><i>Apr 15</i><small>2027</small></div>
@@ -238,8 +248,9 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
     <div>
       <h3>How the number is worked out</h3>
       <p>Profit is your income minus expenses. Self-employment tax is 15.3% of 92.35% of that profit. The 12.4% Social Security part stops at the 2027 wage base, minus any W-2 wages. Half of it is deducted before income tax. Then come the standard deduction and the 20% qualified business income deduction, and the 2027 brackets are applied.</p>
-      <p>If you enter last year's tax, the quarterly amount uses the IRS safe harbor: you only need to pay 100% of last year's tax (110% if your AGI was over $150,000), when that's less than this year's estimate.</p>
-      <p>It's a planning estimate. It leaves out credits, the QBI limits for very high earners, and itemized deductions.</p>
+      <p>Only your own W-2 wages count toward the Social Security wage base; a spouse's wages don't. Above $200,000 of earnings ($250,000 joint, counting all wages) a 0.9% Additional Medicare tax applies. The QBI deduction shrinks once taxable income passes $208,300 ($416,600 joint) and is gone at $283,300 ($566,600), as it is for a freelancer with no employees or business property.</p>
+      <p>If you enter last year's tax, the quarterly amount uses the IRS safe harbor: you only need to pay 100% of last year's tax (110% if your AGI was over $150,000), less what your job withholds, when that's less than this year's estimate. State tax is shown separately because it's paid to your state, not the IRS.</p>
+      <p>It's a planning estimate. It leaves out credits, itemized deductions, retirement and health-insurance deductions, and state rules beyond a flat rate.</p>
     </div>
     <div>
       <h3>2027 figures used</h3>
@@ -252,6 +263,8 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
         <tr><td>22% bracket starts</td><td>$52,025 / $104,050</td></tr>
         <tr><td>24% bracket starts</td><td>$109,125 / $218,250</td></tr>
         <tr><td>Top 37% bracket starts</td><td>$661,375 / $793,650</td></tr>
+        <tr><td>QBI phase-out starts (single / joint)</td><td>$208,300 / $416,600</td></tr>
+        <tr><td>Additional Medicare tax starts</td><td>$200,000 / $250,000</td></tr>
       </table>
     </div>
   </section>
@@ -266,28 +279,39 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
   const $=id=>document.getElementById(id);
   const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
   const parse=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)?n:0;};
-  const money=['gross','expenses','w2','withheld','lastYearTax'];
+  const money=['gross','expenses','w2','spouseW2','withheld','lastYearTax'];
   function read(){
     return {gross:parse($('gross').value),expenses:parse($('expenses').value),w2:parse($('w2').value),
-      withheld:parse($('withheld').value),stateRate:parse($('stateRate').value),lastYearTax:parse($('lastYearTax').value),
-      highAgi:$('highAgi').checked,status:document.querySelector('input[name=status]:checked').value};
+      spouseW2:parse($('spouseW2').value),withheld:parse($('withheld').value),stateRate:parse($('stateRate').value),
+      lastYearTax:parse($('lastYearTax').value),highAgi:$('highAgi').checked,
+      status:document.querySelector('input[name=status]:checked').value};
   }
   function render(){
-    const i=read(), r=TaxCalc.estimate(i);
+    const i=read();
+    $('spouseW2').disabled=i.status!=='mfj';
+    const r=TaxCalc.estimate(i);
     $('o-se').textContent=usd.format(r.se);
     $('o-it').textContent=usd.format(r.income);
-    $('o-st').textContent=usd.format(r.state);
+    $('o-am-row').hidden=!(r.addlMed>0.5);
+    $('o-am').textContent=usd.format(r.addlMed);
     $('o-wh').textContent=i.withheld?'−'+usd.format(i.withheld):usd.format(0);
-    $('o-tot').textContent=usd.format(r.total);
+    $('o-tot').textContent=usd.format(r.fedDue);
+    $('o-st').textContent=usd.format(r.state);
     $('o-q').textContent=usd.format(Math.ceil(r.quarterly));
     $('o-pct').textContent=Math.round(r.setAside*100)+'%';
     $('o-qn').textContent=r.usedSafeHarbor
-      ? 'Based on the safe harbor, which is lower than this year’s estimate. You’ll owe the rest in April 2028.'
-      : 'Four equal payments keep you clear of the underpayment penalty.';
-    const f=$('o-flag');
-    if(i.expenses>i.gross&&i.gross>0){f.hidden=false;f.textContent='Your expenses are higher than your income, so there’s no profit to tax.';}
-    else if(r.net>0&&r.net*0.9235<400){f.hidden=false;f.textContent='Profit under about $433 owes no self-employment tax.';}
-    else f.hidden=true;
+      ? 'Based on the safe harbor, which is lower than this year’s estimate. Paying it on time generally avoids the penalty; you’ll owe the rest in April 2028.'
+      : 'Paying this by each due date generally avoids the IRS underpayment penalty.';
+    const sq=$('o-sq');
+    if(r.stateQuarterly>0.5){sq.hidden=false;sq.textContent='Plus about '+usd.format(Math.ceil(r.stateQuarterly))+' a quarter to your state. Check your state’s own due dates.';}
+    else sq.hidden=true;
+    const f=$('o-flag'), notes=[];
+    if(i.expenses>i.gross&&i.gross>0) notes.push('Your expenses are higher than your income, so there’s no profit to tax.');
+    else if(r.net>0&&r.net*0.9235<400) notes.push('Profit under about $433 owes no self-employment tax.');
+    if(r.qbiPhase>0) notes.push(r.qbiPhase>=1
+      ? 'Your income is above the QBI limit, so the 20% deduction is gone. With employees or business property it could still apply; ask a tax pro.'
+      : 'Your income is in the QBI phase-out range, so only part of the 20% deduction applies.');
+    f.hidden=!notes.length; f.textContent=notes.join(' ');
   }
   money.forEach(id=>{
     const el=$(id);
