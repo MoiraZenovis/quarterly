@@ -23,7 +23,8 @@
   }
 
   // o: gross, expenses, status ('single'|'mfj'), w2 (your own wages), spouseW2 (joint only),
-  //    withheld (expected federal withholding for all of 2027), stateRate (%), lastYearTax, highAgi
+  //    withheld (expected federal withholding for all of 2027), stateRate (%), lastYearTax, highAgi,
+  //    sstb (true for a specified service business)
   function estimate(o) {
     const status = o.status === 'mfj' ? 'mfj' : 'single';
     const num = v => (isFinite(+v) && +v > 0 ? +v : 0);
@@ -47,11 +48,12 @@
     const pre = Math.max(0, agi - STD[status]);
     const qbiIncome = Math.max(0, net - se / 2);
     // Above the threshold a sole proprietor with no employees or business property loses the
-    // deduction gradually across the phase-in range (same result for service businesses).
+    // deduction across the phase-in range. For a specified service business (consulting, law,
+    // accounting, health, finance...) only (1-p) of QBI counts AND the wage-limit reduction applies,
+    // so the deduction is 20% x QBI x (1-p)^2. Otherwise it is 20% x QBI x (1-p).
     const phase = Math.min(1, Math.max(0, (pre - QBI_THRESHOLD[status]) / QBI_RANGE[status]));
-    let qbi = qbiIncome * 0.2 * (1 - phase);
-    if (qbiIncome >= QBI_MIN_BASE) qbi = Math.max(qbi, QBI_MIN);
-    qbi = Math.min(qbi, pre * 0.2);
+    let qbi = Math.min(qbiIncome * 0.2 * (1 - phase) * (o.sstb ? (1 - phase) : 1), pre * 0.2);
+    if (qbiIncome >= QBI_MIN_BASE) qbi = Math.max(qbi, QBI_MIN);   // sec. 199A(i) minimum, not capped
     const taxable = Math.max(0, pre - qbi);
     const income = taxable > 0 ? bracketTax(taxable, BR[status]) : 0;
 

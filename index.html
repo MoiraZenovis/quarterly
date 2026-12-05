@@ -196,6 +196,9 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
             </div>
           </div>
           <div class="field">
+            <label class="check"><input id="sstb" type="checkbox"> My work is a professional service (consulting, law, accounting, health, financial services, performing arts, athletics)</label>
+          </div>
+          <div class="field">
             <label class="check"><input id="highAgi" type="checkbox"> My 2026 AGI was over $150,000 ($75,000 if married filing separately)</label>
           </div>
         </div>
@@ -247,8 +250,8 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
   <section class="notes" id="how">
     <div>
       <h3>How the number is worked out</h3>
-      <p>Profit is your income minus expenses. Self-employment tax is 15.3% of 92.35% of that profit. The 12.4% Social Security part stops at the 2027 wage base, minus any W-2 wages. Half of it is deducted before income tax. Then come the standard deduction and the 20% qualified business income deduction, and the 2027 brackets are applied.</p>
-      <p>Only your own W-2 wages count toward the Social Security wage base; a spouse's wages don't. Above $200,000 of earnings ($250,000 joint, counting all wages) a 0.9% Additional Medicare tax applies. The QBI deduction shrinks once taxable income passes $208,300 ($416,600 joint) and is gone at $283,300 ($566,600), as it is for a freelancer with no employees or business property.</p>
+      <p>Profit is your income minus expenses. Self-employment tax is 15.3% of 92.35% of that profit. The 12.4% Social Security part stops at the 2027 wage base, minus your own W-2 wages. Half of it is deducted before income tax. Then come the standard deduction and the 20% qualified business income deduction, and the 2027 brackets are applied.</p>
+      <p>Only your own W-2 wages count toward the Social Security wage base; a spouse's wages don't. A 0.9% Additional Medicare tax applies to self-employment earnings above $200,000 ($250,000 joint), with your wages counted toward that limit first; any Additional Medicare tax on the wages themselves is left to your employer's withholding. The QBI deduction shrinks once taxable income passes $208,300 ($416,600 joint) and is gone at $283,300 ($566,600), apart from a $415 minimum, for a freelancer with no employees or business property. It shrinks faster for professional-service businesses.</p>
       <p>If you enter last year's tax, the quarterly amount uses the IRS safe harbor: you only need to pay 100% of last year's tax (110% if your AGI was over $150,000), less what your job withholds, when that's less than this year's estimate. State tax is shown separately because it's paid to your state, not the IRS.</p>
       <p>It's a planning estimate. It leaves out credits, itemized deductions, retirement and health-insurance deductions, and state rules beyond a flat rate.</p>
     </div>
@@ -283,7 +286,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
   function read(){
     return {gross:parse($('gross').value),expenses:parse($('expenses').value),w2:parse($('w2').value),
       spouseW2:parse($('spouseW2').value),withheld:parse($('withheld').value),stateRate:parse($('stateRate').value),
-      lastYearTax:parse($('lastYearTax').value),highAgi:$('highAgi').checked,
+      lastYearTax:parse($('lastYearTax').value),highAgi:$('highAgi').checked,sstb:$('sstb').checked,
       status:document.querySelector('input[name=status]:checked').value};
   }
   function render(){
@@ -309,7 +312,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
     if(i.expenses>i.gross&&i.gross>0) notes.push('Your expenses are higher than your income, so there’s no profit to tax.');
     else if(r.net>0&&r.net*0.9235<400) notes.push('Profit under about $433 owes no self-employment tax.');
     if(r.qbiPhase>0) notes.push(r.qbiPhase>=1
-      ? 'Your income is above the QBI limit, so the 20% deduction is gone. With employees or business property it could still apply; ask a tax pro.'
+      ? 'Your income is above the QBI limit, so only the $415 minimum deduction is left. With employees or business property you could get more; ask a tax pro.'
       : 'Your income is in the QBI phase-out range, so only part of the 20% deduction applies.');
     f.hidden=!notes.length; f.textContent=notes.join(' ');
   }

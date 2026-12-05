@@ -4,9 +4,9 @@
 
 What do I send the IRS this quarter? Enter your expected 2027 freelance (1099) income and expenses and get:
 
-- self-employment tax (15.3%, with the 2027 Social Security wage base of $192,300 and the $400 threshold)
-- federal income tax with the 2027 brackets, standard deduction and the 20% QBI deduction
-- an optional flat state rate, W-2 wages and withholding
+- self-employment tax (15.3%, with the 2027 Social Security wage base of $192,300 reduced only by your own wages, and the $400 threshold), plus the 0.9% Additional Medicare tax
+- federal income tax with the 2027 brackets, standard deduction and the 20% QBI deduction, including the 2027 phase-out ($208,300 / $416,600) and the $415 minimum
+- an optional flat state rate (shown separately from the IRS payment), your and your spouse's W-2 wages, and full-year withholding
 - the quarterly payment, using the IRS safe harbor (100% / 110% of last year's tax) when that's lower
 - the four 2027 due dates: Apr 15, Jun 15, Sep 15 2027 and Jan 18 2028
 
