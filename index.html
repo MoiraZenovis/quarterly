@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Quarterly Estimated Tax Calculator for Freelancers and 1099 Contractors</title>
+<meta name="description" content="Free 2027 estimated tax calculator for self-employed people. See your self-employment tax, federal income tax and the amount to send the IRS each quarter, with 2027 brackets and the safe-harbor rule. Runs in your browser.">
+<link rel="canonical" href="https://moirazenovis.github.io/quarterly/">
+<meta property="og:title" content="What do I send the IRS this quarter? 2027 calculator">
+<meta property="og:description" content="Self-employment tax, income tax and your four 2027 quarterly payments in one minute. Free, private, no sign-up.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231f5c45'/%3E%3Cpath d='M9 22V10h3v12zm5.5 0V14h3v8zm5.5 0v-5h3v5z' fill='%23f3efe6'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f3efe6; --card:#fbf9f4; --ink:#1d1b16; --muted:#5f5a4e; --rule:#d9d2c3;
+  --green:#1f5c45; --green-soft:#e3ece6; --stamp:#b5432c;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+a{color:var(--green);text-underline-offset:3px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0 0}
+.mark{display:flex;align-items:center;gap:10px;font:600 15px/1 var(--sans);letter-spacing:.02em;text-decoration:none;color:var(--ink)}
+.mark svg{width:26px;height:26px}
+.top nav a{font-size:14px;color:var(--muted);text-decoration:none;margin-left:18px}
+.top nav a:hover{color:var(--ink)}
+.hero{padding:44px 0 26px;max-width:880px}
+.eyebrow{font:600 12px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:var(--green)}
+h1{font:500 clamp(34px,5.2vw,54px)/1.06 var(--serif);letter-spacing:-.01em;margin:14px 0 14px}
+.lede{font-size:18px;color:var(--muted);margin:0;max-width:640px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,430px);gap:34px;align-items:start;padding-bottom:40px}
+form{background:var(--card);border:1px solid var(--rule);border-radius:14px;padding:26px 26px 8px}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font:600 13px/1 var(--sans);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field{margin-bottom:16px}
+label{display:block;font-weight:600;font-size:14.5px;margin-bottom:6px}
+.hint{display:block;font-size:13px;color:var(--muted);margin-top:5px}
+.money{position:relative}
+.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+input[type=text],input[type=number]{width:100%;font:500 17px/1.2 var(--sans);font-variant-numeric:tabular-nums;color:var(--ink);background:#fff;border:1px solid #cfc7b6;border-radius:9px;padding:11px 12px}
+.money input{padding-left:26px}
+.money.pct span{left:auto;right:12px}
+.money.pct input{padding-left:12px;padding-right:28px}
+input:focus-visible,button:focus-visible,.seg input:focus-visible+span{outline:3px solid #9cc3b1;outline-offset:1px;border-color:var(--green)}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid #cfc7b6;border-radius:10px;overflow:hidden;background:#fff}
+.seg label{margin:0;font-weight:500;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:flex;align-items:center;justify-content:center;height:100%;text-align:center;padding:10px 8px;font-size:15px}
+.seg label+label span{border-left:1px solid #cfc7b6}
+.seg input:checked+span{background:var(--green);color:#fff}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500}
+.check input{margin-top:4px;width:17px;height:17px;accent-color:var(--green)}
+details.more{border-top:1px dashed var(--rule);padding:14px 0 6px;margin-top:4px}
+details.more summary{cursor:pointer;font-weight:600;font-size:14.5px;color:var(--green);list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"+ "}
+details.more[open] summary::before{content:"− "}
+details.more .inner{padding-top:14px}
+
+/* receipt */
+.receipt{position:sticky;top:18px;background:#fffdf8;border:1px solid var(--rule);border-radius:14px;padding:24px 24px 20px;box-shadow:0 1px 0 #e8e1d2,0 18px 40px -28px rgba(40,30,10,.35)}
+.receipt h2{font:500 22px/1.2 var(--serif);margin:0 0 2px}
+.receipt .sub{font-size:13px;color:var(--muted);margin:0 0 16px}
+.lines{margin:0;padding:0;list-style:none;font-variant-numeric:tabular-nums}
+.lines li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px dotted var(--rule);font-size:15px}
+.lines li span:last-child{font-weight:600}
+.lines li.total{border-bottom:2px solid var(--ink);border-top:0;font-size:16px;padding-top:12px}
+.lines li.minus span:last-child{color:var(--green)}
+.big{margin:18px 0 6px;padding:16px 16px 14px;background:var(--green-soft);border-radius:10px}
+.big .k{font-size:13px;font-weight:600;color:var(--green);letter-spacing:.06em;text-transform:uppercase}
+.big .v{font:500 44px/1.05 var(--serif);font-variant-numeric:tabular-nums;margin-top:6px}
+.big .n{font-size:13.5px;color:var(--muted);margin-top:6px}
+.due{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 4px}
+.stamp{border:1.5px solid var(--stamp);color:var(--stamp);border-radius:8px;padding:7px 4px 6px;text-align:center;transform:rotate(-1.2deg)}
+.stamp:nth-child(2){transform:rotate(.8deg)}.stamp:nth-child(3){transform:rotate(-.4deg)}.stamp:nth-child(4){transform:rotate(1.4deg)}
+.stamp b{display:block;font:700 11px/1 var(--sans);letter-spacing:.1em}
+.stamp i{display:block;font:500 15px/1.25 var(--serif);font-style:normal;margin-top:3px;color:var(--ink)}
+.stamp small{display:block;font-size:11px;color:var(--muted)}
+.setaside{margin:14px 0 0;font-size:14.5px}
+.setaside strong{font-variant-numeric:tabular-nums}
+.flag{margin-top:10px;font-size:13px;color:var(--muted);background:#f6f2e8;border-radius:8px;padding:8px 10px}
+
+/* cta */
+.cta{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;align-items:center;background:var(--ink);color:#f3efe6;border-radius:16px;padding:30px;margin:10px 0 46px}
+.cta h2{font:500 28px/1.15 var(--serif);margin:0 0 10px}
+.cta p{color:#cfc8b8;margin:0 0 16px}
+.cta ul{margin:0;padding-left:18px;color:#e6e0d2}
+.cta li{margin:4px 0}
+.btn{display:inline-block;background:#f3efe6;color:var(--ink);font-weight:700;text-decoration:none;border-radius:10px;padding:12px 18px}
+.btn:hover{background:#fff}
+.price{font-size:13px;color:#cfc8b8;margin-left:10px}
+
+/* notes */
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:34px;padding-bottom:30px}
+.notes h3{font:500 21px/1.25 var(--serif);margin:0 0 8px}
+.notes p,.notes li{color:#3b382f;font-size:15px}
+.notes table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.notes td{padding:6px 0;border-bottom:1px dotted var(--rule)}
+.notes td:last-child{text-align:right}
+footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color:var(--muted)}
+@media (max-width:860px){
+  .grid,.notes,.cta{grid-template-columns:1fr}
+  .receipt{position:static}
+}
+@media (max-width:460px){
+  .row{grid-template-columns:1fr}
+  form,.receipt{padding:20px 18px 6px}
+  .big .v{font-size:38px}
+  .due{grid-template-columns:repeat(2,1fr)}
+  .price{display:block;margin:10px 0 0}
+}
+@media print{
+  header.top nav,.cta,form{display:none}
+  .grid{grid-template-columns:1fr}
+  body{background:#fff}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="mark" href="./" aria-label="Quarterly, home">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1f5c45"/><path d="M9 22V10h3v12zm5.5 0V14h3v8zm5.5 0v-5h3v5z" fill="#f3efe6"/></svg>
+      Quarterly
+    </a>
+    <nav><a href="#how">How it works</a><a href="#tracker">Spreadsheet</a></nav>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">2027 tax year · self-employed</div>
+    <h1>What do I send the IRS this quarter?</h1>
+    <p class="lede">Enter what you expect to earn as a freelancer or 1099 contractor in 2027. You'll see your self-employment tax, income tax and the four payments due. It runs in your browser, and nothing you type leaves this page.</p>
+  </section>
+
+  <div class="grid">
+    <form id="f" autocomplete="off" novalidate>
+      <fieldset>
+        <legend>Your 2027 freelance income</legend>
+        <div class="row">
+          <div class="field">
+            <label for="gross">Expected 1099 income</label>
+            <div class="money"><span>$</span><input id="gross" type="text" inputmode="decimal" value="72,000"></div>
+            <span class="hint">Before expenses and fees.</span>
+          </div>
+          <div class="field">
+            <label for="expenses">Business expenses</label>
+            <div class="money"><span>$</span><input id="expenses" type="text" inputmode="decimal" value="6,500"></div>
+            <span class="hint">Software, equipment, platform fees, half of meals.</span>
+          </div>
+        </div>
+        <div class="field">
+          <span id="st-l" style="display:block;font-weight:600;font-size:14.5px;margin-bottom:6px">Filing status</span>
+          <div class="seg" role="radiogroup" aria-labelledby="st-l">
+            <label><input type="radio" name="status" value="single" checked><span>Single</span></label>
+            <label><input type="radio" name="status" value="mfj"><span>Married, joint</span></label>
+          </div>
+        </div>
+      </fieldset>
+
+      <details class="more" open>
+        <summary>W-2 job, state tax, last year's tax</summary>
+        <div class="inner">
+          <div class="row">
+            <div class="field">
+              <label for="w2">W-2 wages (yours or a spouse's)</label>
+              <div class="money"><span>$</span><input id="w2" type="text" inputmode="decimal" value="0"></div>
+            </div>
+            <div class="field">
+              <label for="withheld">Federal tax withheld from W-2</label>
+              <div class="money"><span>$</span><input id="withheld" type="text" inputmode="decimal" value="0"></div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="stateRate">State income tax rate</label>
+              <div class="money pct"><input id="stateRate" type="text" inputmode="decimal" value="0" aria-describedby="sr-h"><span>%</span></div>
+              <span class="hint" id="sr-h">A rough flat %. Use 0 for TX, FL, WA, NV and other no-tax states.</span>
+            </div>
+            <div class="field">
+              <label for="lastYearTax">Your total 2026 tax</label>
+              <div class="money"><span>$</span><input id="lastYearTax" type="text" inputmode="decimal" value="0" aria-describedby="ly-h"></div>
+              <span class="hint" id="ly-h">Line 24 of your 2026 Form 1040. Leave 0 if you don't know it.</span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="check"><input id="highAgi" type="checkbox"> My 2026 AGI was over $150,000 ($75,000 if married filing separately)</label>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <aside class="receipt" aria-live="polite" aria-labelledby="r-h">
+      <h2 id="r-h">Your 2027 estimate</h2>
+      <p class="sub">Federal plus your state rate, for the full year</p>
+      <ul class="lines">
+        <li><span>Self-employment tax</span><span id="o-se">–</span></li>
+        <li><span>Federal income tax</span><span id="o-it">–</span></li>
+        <li><span>State income tax</span><span id="o-st">–</span></li>
+        <li class="minus"><span>Already withheld</span><span id="o-wh">–</span></li>
+        <li class="total"><span>Still to pay for 2027</span><span id="o-tot">–</span></li>
+      </ul>
+      <div class="big">
+        <div class="k">Pay each quarter</div>
+        <div class="v" id="o-q">–</div>
+        <div class="n" id="o-qn">Four equal payments keep you clear of the underpayment penalty.</div>
+      </div>
+      <div class="due" aria-label="2027 due dates">
+        <div class="stamp"><b>Q1</b><i>Apr 15</i><small>2027</small></div>
+        <div class="stamp"><b>Q2</b><i>Jun 15</i><small>2027</small></div>
+        <div class="stamp"><b>Q3</b><i>Sep 15</i><small>2027</small></div>
+        <div class="stamp"><b>Q4</b><i>Jan 18</i><small>2028</small></div>
+      </div>
+      <p class="setaside">Set aside <strong id="o-pct">–</strong> of every client payment.</p>
+      <p class="flag" id="o-flag" hidden></p>
+    </aside>
+  </div>
+
+  <section class="cta" id="tracker">
+    <div>
+      <h2>Track it all year, not just once.</h2>
+      <p>This page gives you one estimate. The spreadsheet updates it every time you log a payment, so the quarterly number stays right as your income changes.</p>
+      <a class="btn" id="buy" href="https://moirazenova.gumroad.com/l/freelancer-tax-tracker-2027">Get the 2027 Tax Tracker</a><span class="price">$9 · Excel & Google Sheets</span>
+    </div>
+    <ul>
+      <li>Shows how much to set aside each time you log a payment</li>
+      <li>Expense log with Schedule C categories, meals at 50%</li>
+      <li>Quarterly payment schedule with the safe-harbor rule</li>
+      <li>Monthly dashboard and a printable invoice</li>
+    </ul>
+  </section>
+
+  <section class="notes" id="how">
+    <div>
+      <h3>How the number is worked out</h3>
+      <p>Profit is your income minus expenses. Self-employment tax is 15.3% of 92.35% of that profit. The 12.4% Social Security part stops at the 2027 wage base, minus any W-2 wages. Half of it is deducted before income tax. Then come the standard deduction and the 20% qualified business income deduction, and the 2027 brackets are applied.</p>
+      <p>If you enter last year's tax, the quarterly amount uses the IRS safe harbor: you only need to pay 100% of last year's tax (110% if your AGI was over $150,000), when that's less than this year's estimate.</p>
+      <p>It's a planning estimate. It leaves out credits, the QBI limits for very high earners, and itemized deductions.</p>
+    </div>
+    <div>
+      <h3>2027 figures used</h3>
+      <table>
+        <tr><td>Standard deduction, single</td><td>$16,600</td></tr>
+        <tr><td>Standard deduction, married filing jointly</td><td>$33,200</td></tr>
+        <tr><td>Social Security wage base</td><td>$192,300</td></tr>
+        <tr><td>Self-employment tax rate</td><td>15.3%</td></tr>
+        <tr><td>12% bracket starts (single / joint)</td><td>$12,800 / $25,600</td></tr>
+        <tr><td>22% bracket starts</td><td>$52,025 / $104,050</td></tr>
+        <tr><td>24% bracket starts</td><td>$109,125 / $218,250</td></tr>
+        <tr><td>Top 37% bracket starts</td><td>$661,375 / $793,650</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    A planning tool, not tax advice. Check your numbers with a tax professional before you file or pay. Made by Moira.
+  </footer>
+</div>
+<script src="calc.js"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+  const parse=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)?n:0;};
+  const money=['gross','expenses','w2','withheld','lastYearTax'];
+  function read(){
+    return {gross:parse($('gross').value),expenses:parse($('expenses').value),w2:parse($('w2').value),
+      withheld:parse($('withheld').value),stateRate:parse($('stateRate').value),lastYearTax:parse($('lastYearTax').value),
+      highAgi:$('highAgi').checked,status:document.querySelector('input[name=status]:checked').value};
+  }
+  function render(){
+    const i=read(), r=TaxCalc.estimate(i);
+    $('o-se').textContent=usd.format(r.se);
+    $('o-it').textContent=usd.format(r.income);
+    $('o-st').textContent=usd.format(r.state);
+    $('o-wh').textContent=i.withheld?'−'+usd.format(i.withheld):usd.format(0);
+    $('o-tot').textContent=usd.format(r.total);
+    $('o-q').textContent=usd.format(Math.ceil(r.quarterly));
+    $('o-pct').textContent=Math.round(r.setAside*100)+'%';
+    $('o-qn').textContent=r.usedSafeHarbor
+      ? 'Based on the safe harbor, which is lower than this year’s estimate. You’ll owe the rest in April 2028.'
+      : 'Four equal payments keep you clear of the underpayment penalty.';
+    const f=$('o-flag');
+    if(i.expenses>i.gross&&i.gross>0){f.hidden=false;f.textContent='Your expenses are higher than your income, so there’s no profit to tax.';}
+    else if(r.net>0&&r.net*0.9235<400){f.hidden=false;f.textContent='Profit under about $433 owes no self-employment tax.';}
+    else f.hidden=true;
+  }
+  money.forEach(id=>{
+    const el=$(id);
+    el.addEventListener('blur',()=>{const n=parse(el.value);el.value=n?n.toLocaleString('en-US',{maximumFractionDigits:2}):'0';});
+  });
+  $('f').addEventListener('input',render);
+  $('f').addEventListener('change',render);
+  $('f').addEventListener('submit',e=>e.preventDefault());
+  render();
+})();
+</script>
+</body>
+</html>
