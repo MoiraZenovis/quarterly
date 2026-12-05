@@ -19,6 +19,7 @@
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
 a{color:var(--green);text-underline-offset:3px}
@@ -84,6 +85,8 @@ details.more .inner{padding-top:14px}
 .stamp small{display:block;font-size:11px;color:var(--muted)}
 .setaside{margin:14px 0 0;font-size:14.5px}
 .setaside strong{font-variant-numeric:tabular-nums}
+input[aria-invalid=true]{border-color:var(--stamp);box-shadow:0 0 0 1px var(--stamp)}
+.hint.err{color:var(--stamp);font-weight:600}
 .flag{margin-top:10px;font-size:13px;color:var(--muted);background:#f6f2e8;border-radius:8px;padding:8px 10px}
 
 /* cta */
@@ -196,10 +199,13 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
             </div>
           </div>
           <div class="field">
+            <label class="check"><input id="lastYearZero" type="checkbox"> I owed no federal tax for 2026 (and was a US citizen or resident all year)</label>
+          </div>
+          <div class="field">
             <label class="check"><input id="sstb" type="checkbox"> My work is a professional service (consulting, law, accounting, health, financial services, performing arts, athletics)</label>
           </div>
           <div class="field">
-            <label class="check"><input id="highAgi" type="checkbox"> My 2026 AGI was over $150,000 ($75,000 if married filing separately)</label>
+            <label class="check"><input id="highAgi" type="checkbox"> My 2026 adjusted gross income was over $150,000</label>
           </div>
         </div>
       </details>
@@ -214,7 +220,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
         <li id="o-am-row" hidden><span>Additional Medicare tax (0.9%)</span><span id="o-am">–</span></li>
         <li class="minus"><span>Withheld from W-2 pay</span><span id="o-wh">–</span></li>
         <li class="total"><span>Federal tax still to pay</span><span id="o-tot">–</span></li>
-        <li><span>State income tax (paid to your state)</span><span id="o-st">–</span></li>
+        <li><span>State tax on your freelance profit</span><span id="o-st">–</span></li>
       </ul>
       <div class="big" aria-live="polite" aria-atomic="true">
         <div class="k">Send the IRS each quarter</div>
@@ -230,6 +236,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
       </div>
       <p class="setaside">Set aside <strong id="o-pct">–</strong> of every client payment.</p>
       <p class="flag" id="o-flag" hidden></p>
+      <p class="flag" id="o-err" role="alert" hidden></p>
     </aside>
   </div>
 
@@ -251,8 +258,9 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
     <div>
       <h3>How the number is worked out</h3>
       <p>Profit is your income minus expenses. Self-employment tax is 15.3% of 92.35% of that profit. The 12.4% Social Security part stops at the 2027 wage base, minus your own W-2 wages. Half of it is deducted before income tax. Then come the standard deduction and the 20% qualified business income deduction, and the 2027 brackets are applied.</p>
-      <p>Only your own W-2 wages count toward the Social Security wage base; a spouse's wages don't. A 0.9% Additional Medicare tax applies to self-employment earnings above $200,000 ($250,000 joint), with your wages counted toward that limit first; any Additional Medicare tax on the wages themselves is left to your employer's withholding. The QBI deduction shrinks once taxable income passes $208,300 ($416,600 joint) and is gone at $283,300 ($566,600), apart from a $415 minimum, for a freelancer with no employees or business property. It shrinks faster for professional-service businesses.</p>
-      <p>If you enter last year's tax, the quarterly amount uses the IRS safe harbor: you only need to pay 100% of last year's tax (110% if your AGI was over $150,000), less what your job withholds, when that's less than this year's estimate. State tax is shown separately because it's paid to your state, not the IRS.</p>
+      <p>Only your own W-2 wages count toward the Social Security wage base; a spouse's wages don't. A 0.9% Additional Medicare tax applies to wages and self-employment earnings above $200,000 ($250,000 joint), with wages counted toward that limit first. Employers withhold 0.9% on each person's wages over $200,000, and the calculator counts that as already paid. The QBI deduction shrinks once taxable income passes $208,300 ($416,600 joint) and is gone at $283,300 ($566,600), apart from a $415 minimum, for a freelancer with no employees or business property. It shrinks faster for professional-service businesses.</p>
+      <p>Without last year's tax, the quarterly amount is 100% of this year's estimate, less withholding. The law only asks for 90%, so this leaves a small margin. If you enter last year's tax, it uses the IRS safe harbor instead when that's lower: 100% of last year's tax (110% if your AGI was over $150,000), less withholding. If you owed no tax at all for 2026, no estimated payments are required for 2027.</p>
+      <p>State tax is a flat rate on your freelance profit (after half the self-employment tax), shown separately because it's paid to your state. Tax on W-2 wages is normally covered by state withholding. The set-aside percentage is the tax your freelance work adds, as a share of its profit.</p>
       <p>It's a planning estimate. It leaves out credits, itemized deductions, retirement and health-insurance deductions, and state rules beyond a flat rate.</p>
     </div>
     <div>
@@ -281,45 +289,96 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
 (function(){
   const $=id=>document.getElementById(id);
   const usd=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
-  const parse=v=>{const n=parseFloat(String(v).replace(/[^0-9.]/g,''));return isFinite(n)?n:0;};
-  const money=['gross','expenses','w2','spouseW2','withheld','lastYearTax'];
-  function read(){
-    return {gross:parse($('gross').value),expenses:parse($('expenses').value),w2:parse($('w2').value),
-      spouseW2:parse($('spouseW2').value),withheld:parse($('withheld').value),stateRate:parse($('stateRate').value),
-      lastYearTax:parse($('lastYearTax').value),highAgi:$('highAgi').checked,sstb:$('sstb').checked,
-      status:document.querySelector('input[name=status]:checked').value};
+  // Money: "72,000", "72000", "$72,000.50", "80k", "1.2m". Rejects negatives, "72.000"-style
+  // thousands, scientific notation and anything above $100 million.
+  const MAX=1e8;
+  function parseMoney(v){
+    let t=String(v).trim().replace(/[\s$]/g,'').toLowerCase();
+    if(t==='') return {n:0};
+    if(/^[-(−]|\)$/.test(t)) return {err:'Enter a positive amount.'};
+    let mult=1; const m=t.match(/^(.*?)(k|m)$/); if(m){t=m[1];mult=m[2]==='k'?1e3:1e6;}
+    if(/^\d{1,3}(\.\d{3})+$/.test(t)&&mult===1) return {err:'Use commas for thousands, like 72,000.'};
+    if(!/^(\d{1,3}(,\d{3})+|\d+)(\.\d*)?$|^\.\d+$/.test(t)) return {err:'Enter a number, like 72,000.'};
+    const n=parseFloat(t.replace(/,/g,''))*mult;
+    if(!isFinite(n)) return {err:'Enter a number, like 72,000.'};
+    if(n>MAX) return {err:'That is more than this calculator handles ($100 million).'};
+    return {n};
   }
+  // Rate: "5", "5.5", "5,5". 0-100 only.
+  function parseRate(v){
+    let t=String(v).trim().replace(/[\s%]/g,'');
+    if(t==='') return {n:0};
+    if(/^\d+,\d+$/.test(t)) t=t.replace(',','.');
+    if(!/^(\d+(\.\d*)?|\.\d+)$/.test(t)) return {err:'Enter a percentage, like 5 or 5.5.'};
+    const n=parseFloat(t);
+    if(n>100) return {err:'A rate can’t be over 100%.'};
+    return {n};
+  }
+  const money=['gross','expenses','w2','spouseW2','withheld','lastYearTax'];
+  const hints={};
+  [...money,'stateRate'].forEach(id=>{const h=$(id).getAttribute('aria-describedby');hints[id]={el:$(h),text:$(h).textContent};});
+  function field(id){
+    const r=(id==='stateRate'?parseRate:parseMoney)($(id).value), el=$(id), h=hints[id];
+    if(r.err&&!el.disabled){el.setAttribute('aria-invalid','true');h.el.textContent=r.err;h.el.classList.add('err');return {n:0,bad:true};}
+    el.removeAttribute('aria-invalid');h.el.textContent=h.text;h.el.classList.remove('err');return {n:r.n||0,bad:false};
+  }
+  function read(){
+    const o={highAgi:$('highAgi').checked,sstb:$('sstb').checked,lastYearZero:$('lastYearZero').checked,
+      status:document.querySelector('input[name=status]:checked').value};
+    let bad=[];
+    [...money,'stateRate'].forEach(id=>{const r=field(id);o[id]=r.n;if(r.bad)bad.push(id);});
+    o.bad=bad; return o;
+  }
+  const dash=()=>['o-se','o-it','o-am','o-wh','o-tot','o-st','o-q','o-pct'].forEach(id=>$(id).textContent='–');
   function render(){
-    const i=read();
-    $('spouseW2').disabled=i.status!=='mfj';
+    $('spouseW2').disabled=document.querySelector('input[name=status]:checked').value!=='mfj';
+    $('lastYearTax').disabled=$('lastYearZero').checked;
+    const i=read(), err=$('o-err');
+    if(i.bad.length){
+      dash(); $('o-am-row').hidden=true; $('o-sq').hidden=true; $('o-flag').hidden=true;
+      $('o-qn').textContent='Fix the highlighted field to see your estimate.';
+      err.hidden=false; err.textContent='Check '+i.bad.map(id=>document.querySelector('label[for='+id+']').textContent).join(', ')+'.';
+      return;
+    }
+    err.hidden=true;
     const r=TaxCalc.estimate(i);
     $('o-se').textContent=usd.format(r.se);
     $('o-it').textContent=usd.format(r.income);
     $('o-am-row').hidden=!(r.addlMed>0.5);
     $('o-am').textContent=usd.format(r.addlMed);
-    $('o-wh').textContent=i.withheld?'−'+usd.format(i.withheld):usd.format(0);
+    $('o-wh').textContent=r.withheldTotal>0.5?'−'+usd.format(r.withheldTotal):usd.format(0);
     $('o-tot').textContent=usd.format(r.fedDue);
     $('o-st').textContent=usd.format(r.state);
-    $('o-q').textContent=usd.format(Math.ceil(r.quarterly));
+    $('o-q').textContent=usd.format(Math.round(r.quarterly));
     $('o-pct').textContent=Math.round(r.setAside*100)+'%';
-    $('o-qn').textContent=r.usedSafeHarbor
-      ? 'Based on the safe harbor, which is lower than this year’s estimate. Paying it on time generally avoids the penalty; you’ll owe the rest in April 2028.'
-      : 'Paying this by each due date generally avoids the IRS underpayment penalty.';
+    let qn;
+    if(r.fedTax<0.5) qn='No federal tax expected, so there’s nothing to send the IRS.';
+    else if(r.fedRequired<0.5){
+      if(i.lastYearZero) qn='You owed no tax for 2026, so no estimated payments are required for 2027.'+(r.fedDue>=0.5?' You’ll still owe '+usd.format(r.fedDue)+' when you file in April 2028.':'');
+      else if(r.fedDue<0.5) qn='Your withholding covers your federal tax, so no quarterly payments are needed.';
+      else qn='Your withholding already covers the safe-harbor amount, so no quarterly payments are required. You’ll owe '+usd.format(r.fedDue)+' when you file in April 2028.';
+    } else if(r.fedDue-r.fedRequired>=0.5)
+      qn='Based on the safe harbor, which is lower than this year’s estimate. Paying it on time generally avoids the penalty; you’ll owe the rest, about '+usd.format(r.fedDue-r.fedRequired)+', in April 2028.';
+    else qn='Paying this by each due date generally avoids the IRS underpayment penalty.';
+    $('o-qn').textContent=qn;
     const sq=$('o-sq');
-    if(r.stateQuarterly>0.5){sq.hidden=false;sq.textContent='Plus about '+usd.format(Math.ceil(r.stateQuarterly))+' a quarter to your state. Check your state’s own due dates.';}
+    if(r.stateQuarterly>0.5){sq.hidden=false;sq.textContent='Plus about '+usd.format(Math.round(r.stateQuarterly))+' a quarter to your state. Check your state’s own due dates.';}
     else sq.hidden=true;
     const f=$('o-flag'), notes=[];
     if(i.expenses>i.gross&&i.gross>0) notes.push('Your expenses are higher than your income, so there’s no profit to tax.');
     else if(r.net>0&&r.net*0.9235<400) notes.push('Profit under about $433 owes no self-employment tax.');
-    if(r.qbiPhase>0) notes.push(r.qbiPhase>=1
-      ? 'Your income is above the QBI limit, so only the $415 minimum deduction is left. With employees or business property you could get more; ask a tax pro.'
+    if(r.qbiIncome>0&&r.qbiPhase>0) notes.push(r.qbiPhase>=1
+      ? (r.qbiIncome>=1030?'Your income is above the QBI limit, so only the $415 minimum deduction is left.':'Your income is above the QBI limit, so the 20% deduction doesn’t apply.')+' With employees or business property you could get more; ask a tax pro.'
       : 'Your income is in the QBI phase-out range, so only part of the 20% deduction applies.');
+    if(r.wageShortfall>=0.5) notes.push('Your withholding is about '+usd.format(r.wageShortfall)+' short of the tax on your wages alone, so part of the quarterly amount covers your job, not your freelance work. You could raise your W-4 withholding instead.');
+    if(i.stateRate>0&&i.stateRate<=0.2) notes.push('State rate read as '+i.stateRate+'%. If you meant '+Math.round(i.stateRate*100)+'%, type '+Math.round(i.stateRate*100)+'.');
     f.hidden=!notes.length; f.textContent=notes.join(' ');
   }
   money.forEach(id=>{
     const el=$(id);
-    el.addEventListener('blur',()=>{const n=parse(el.value);el.value=n?n.toLocaleString('en-US',{maximumFractionDigits:2}):'0';});
+    el.addEventListener('blur',()=>{const r=parseMoney(el.value);if(!r.err)el.value=r.n?r.n.toLocaleString('en-US',{maximumFractionDigits:2}):'0';});
   });
+  $('stateRate').addEventListener('blur',()=>{const r=parseRate($('stateRate').value);if(!r.err)$('stateRate').value=String(r.n);});
   $('f').addEventListener('input',render);
   $('f').addEventListener('change',render);
   $('f').addEventListener('submit',e=>e.preventDefault());
