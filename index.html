@@ -171,6 +171,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
             <label><input type="radio" name="status" value="single" checked><span>Single</span></label>
             <label><input type="radio" name="status" value="mfj"><span>Married, joint</span></label>
           </div>
+          <span class="hint">Married filing separately and head of household aren’t supported.</span>
         </div>
       </fieldset>
 
@@ -203,17 +204,17 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
             <div class="field">
               <label for="lastYearTax">Your total 2026 tax</label>
               <div class="money"><span>$</span><input id="lastYearTax" type="text" inputmode="decimal" value="0" aria-describedby="ly-h"></div>
-              <span class="hint" id="ly-h">The "total tax" line of your 2026 Form 1040, less any refundable credits. Leave 0 if you don't know it.</span>
+              <span class="hint" id="ly-h">The "total tax" line of your 2026 Form 1040, less any refundable credits. If you filed separately for 2026 but file jointly for 2027, add both returns. It only counts if you file a 2026 return. Leave 0 if you don't know it.</span>
             </div>
+          </div>
+          <div class="field">
+            <label class="check"><input id="highAgi" type="checkbox"> My 2026 adjusted gross income was over $150,000</label>
           </div>
           <div class="field">
             <label class="check"><input id="lastYearZero" type="checkbox"> I owed no federal tax for 2026, for a full 12-month tax year, and was a US citizen or resident all year</label>
           </div>
           <div class="field">
             <label class="check"><input id="sstb" type="checkbox"> My work is a professional service (consulting, law, accounting, actuarial, health, financial or brokerage services, investing and trading, performing arts, athletics, or fees for endorsements, appearances or use of my name or likeness; writing, design, software, engineering and architecture don’t count)</label>
-          </div>
-          <div class="field">
-            <label class="check"><input id="highAgi" type="checkbox"> My 2026 adjusted gross income was over $150,000</label>
           </div>
         </div>
       </details>
@@ -226,7 +227,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
         <li><span>Self-employment tax</span><span id="o-se">–</span></li>
         <li><span>Federal income tax</span><span id="o-it">–</span></li>
         <li id="o-am-row" hidden><span>Additional Medicare tax (0.9%)</span><span id="o-am">–</span></li>
-        <li class="minus"><span>Withheld from W-2 pay</span><span id="o-wh">–</span></li>
+        <li class="minus"><span>Withheld from W-2 pay</span><span id="o-wh" style="white-space:nowrap">–</span></li>
         <li class="total"><span>Federal tax still to pay</span><span id="o-tot">–</span></li>
         <li><span>State tax on your freelance profit</span><span id="o-st">–</span></li>
       </ul>
@@ -236,7 +237,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
         <div class="n" id="o-qn">Paying this by each due date generally avoids the IRS underpayment penalty.</div>
         <div class="n" id="o-sq" hidden></div>
       </div>
-      <div class="due" aria-label="2027 due dates">
+      <div class="due" role="group" aria-label="2027 due dates">
         <div class="stamp"><b>Q1</b><i>Apr 15</i><small>2027</small></div>
         <div class="stamp"><b>Q2</b><i>Jun 15</i><small>2027</small></div>
         <div class="stamp"><b>Q3</b><i>Sep 15</i><small>2027</small></div>
@@ -270,7 +271,7 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
       <p>Only your own W-2 wages count toward the Social Security wage base; a spouse's wages don't. A 0.9% Additional Medicare tax applies to wages and self-employment earnings above $200,000 ($250,000 joint), with wages counted toward that limit first. Employers withhold 0.9% on each person's wages over $200,000, and the calculator counts that as already paid. That assumes one employer per person: with two jobs that each pay under $200,000, nothing extra is withheld. The QBI deduction shrinks once taxable income passes $208,300 ($416,600 joint) and is gone at $283,300 ($566,600), apart from a $415 minimum (for at least $1,030 of business income from a business you materially participate in), for a freelancer with no employees or business property. Professional-service businesses lose it faster, and above the range they get none at all, not even the minimum.</p>
       <p>Without last year's tax, the quarterly amount is 100% of this year's estimate, less withholding. The law only asks for 90%, so this leaves a small margin. If you enter last year's tax, it uses the IRS safe harbor instead when that's lower: 100% of last year's tax (110% if your AGI was over $150,000), less withholding. If you owed no tax at all for 2026, for a full 12-month year as a US citizen or resident, no estimated payments are required for 2027. And if you'll owe less than $1,000 after withholding, there's no underpayment penalty either way. The fourth payment is due Jan 18, 2028, because Jan 15 is a Saturday and Jan 17 is Martin Luther King Jr. Day.</p>
       <p>State tax is a flat rate on your freelance profit (after half the self-employment tax), shown separately because it's paid to your state. Tax on W-2 wages is normally covered by state withholding. The set-aside percentage is the tax your freelance work adds, as a share of what clients pay you, so setting it aside from every payment covers it.</p>
-      <p>It's a planning estimate, and it assumes you are the one with the freelance income. It covers single and married-filing-jointly returns only, and leaves out head of household and married filing separately, credits, itemized deductions, retirement and health-insurance deductions, and state rules beyond a flat rate.</p>
+      <p>It's a planning estimate, and it assumes only you have freelance income. If you are married and both freelance, each of you pays self-employment tax up to your own wage base, so above about $208,000 of combined profit the result would be too low. It covers single and married-filing-jointly returns only, and leaves out head of household and married filing separately, credits, the extra deductions for people 65 or older, itemized deductions, retirement and health-insurance deductions, and state rules beyond a flat rate.</p>
     </div>
     <div>
       <h3>2027 figures used</h3>
@@ -359,8 +360,8 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
     $('o-wh').textContent=r.withheldTotal>0.5?'−'+usd.format(r.withheldTotal):usd.format(0);
     $('o-tot').textContent=usd.format(r.fedDue);
     $('o-st').textContent=usd.format(r.state);
-    $('o-q').textContent=usd.format(Math.round(r.quarterly));
-    $('o-pct').textContent=Math.round(r.setAside*100)+'%';
+    $('o-q').textContent=usd.format(Math.ceil(r.quarterly-0.005));
+    $('o-pct').textContent=(r.fedDue<0.5&&r.withheldTotal>=r.fedTax&&r.state<0.5?0:Math.ceil(r.setAside*100-1e-9))+'%';
     let qn;
     if(r.fedTax<0.5) qn='No federal tax expected, so there’s nothing to send the IRS.';
     else if(r.fedRequired<0.5){
@@ -370,11 +371,11 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
     } else if(r.fedDue<1000)
       qn='Optional: you’ll owe less than $1,000 after withholding, so there’s no underpayment penalty either way. Paying quarterly just spreads the bill.';
     else if(r.fedDue-r.fedRequired>=0.5)
-      qn='Based on the safe harbor, which is lower than this year’s estimate. Paying it on time generally avoids the penalty; you’ll owe the rest, about '+usd.format(r.fedDue-r.fedRequired)+', in April 2028.';
+      qn='Based on the safe harbor, which is lower than this year’s estimate. Paying it on time generally avoids the penalty; you’ll owe the rest, about '+usd.format(r.fedDue-r.fedRequired)+', in April 2028.'+(i.highAgi?'':' This uses 100% of your 2026 tax. If your 2026 AGI was over $150,000, tick that box to use 110%.');
     else qn='Paying this by each due date generally avoids the IRS underpayment penalty.';
     $('o-qn').textContent=qn;
     const sq=$('o-sq');
-    if(r.stateQuarterly>0.5){sq.hidden=false;sq.textContent='Plus about '+usd.format(Math.round(r.stateQuarterly))+' a quarter to your state. Check your state’s own due dates.';}
+    if(r.stateQuarterly>0.5){sq.hidden=false;sq.textContent='Plus about '+usd.format(Math.ceil(r.stateQuarterly-0.005))+' a quarter to your state. Check your state’s own due dates.';}
     else sq.hidden=true;
     const f=$('o-flag'), notes=[];
     if(i.expenses>i.gross&&i.gross>0) notes.push('Your expenses are higher than your income, so there’s no profit to tax.');
@@ -383,7 +384,8 @@ footer{border-top:1px solid var(--rule);padding:18px 0 34px;font-size:13px;color
       ? (r.qbi>=1?'Your income is above the QBI limit, so only the $415 minimum deduction is left.':(i.sstb?'Your income is above the QBI limit, and a professional-service business gets no QBI deduction there.':'Your income is above the QBI limit, so the 20% deduction doesn’t apply.'))+(i.sstb?'':' With employees or business property you could get more; ask a tax pro.')
       : 'Your income is in the QBI phase-out range, so only part of the 20% deduction applies.');
     if(r.fedRequired>=0.5&&r.fedDue<1000) notes.push('You’ll owe less than $1,000 after withholding, so there’s no underpayment penalty even if you skip the quarterly payments.');
-    if(r.wageShortfall>=0.5) notes.push('Your withholding is about '+usd.format(r.wageShortfall)+' short of the tax on your wages alone, so part of the quarterly amount covers your job, not your freelance work. You could raise your W-4 withholding instead.');
+    if(r.wageShortfall>=0.5) notes.push('Your withholding is about '+usd.format(r.wageShortfall)+' short of the tax on your wages alone, so some or all of the quarterly amount covers your job, not your freelance work. You could raise your W-4 withholding instead.');
+    if(i.status==='mfj'&&r.net*0.9235>192300-i.w2) notes.push('If your spouse also freelances, enter only your own 1099 income here: each of you pays Social Security tax up to your own $192,300 limit, and this calculator handles one freelancer, so combined income above that would make the estimate too low.');
     if(i.stateRate>0&&i.stateRate<=0.2) notes.push('State rate read as '+i.stateRate+'%. If you meant '+Math.round(i.stateRate*100)+'%, type '+Math.round(i.stateRate*100)+'.');
     f.hidden=!notes.length; f.textContent=notes.join(' ');
   }

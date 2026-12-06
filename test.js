@@ -1,5 +1,5 @@
-// Run: node test.js  (expected figures were cross-checked against an independent Python model
-// and hand-worked examples)
+// Run: node test.js  (expected figures were cross-checked against a separately written reference
+// model and hand-worked examples)
 const { estimate } = require('./calc.js');
 const cases = [
   [{ gross: 60000 }, 11981],
@@ -33,6 +33,12 @@ const checks = [
   ['no $415 QBI minimum for a professional service past the phase-out', estimate({ gross: 400000, sstb: true }).qbi, 0],
   ['set-aside is a share of gross payments (60k, 10k expenses)', Math.round(estimate({ gross: 60000, expenses: 10000 }).setAside * 1000), Math.round(estimate({ gross: 60000, expenses: 10000 }).bizTax / 60 )],
   ['wage shortfall flagged when withholding < wage tax', estimate({ gross: 40000, w2: 70000, withheld: 2000 }).wageShortfall > 0, true],
+  // Red-team round 2 (reference model and hand-worked)
+  ['QBI phase-in, not a professional service: federal tax 65,738.24', Math.round(estimate({ gross: 250000 }).fedTax * 100), 6573824],
+  ['$415 QBI minimum above the joint phase-out (MFJ, 700k)', estimate({ gross: 700000, status: 'mfj' }).qbi, 415],
+  ['Additional Medicare with spouse wages 240k: (55,410 - 10,000) x 0.9% = 408.69', Math.round(estimate({ gross: 60000, status: 'mfj', spouseW2: 240000 }).addlMed * 100), 40869],
+  ['under $1,000 owed (5k profit): SE tax 706.48, no income tax', Math.round(estimate({ gross: 5000 }).fedDue * 100), 70648],
+  ['due dates', require('./calc.js').DUE.join(','), '2027-04-15,2027-06-15,2027-09-15,2028-01-18'],
 ];
 for (const [label, got, want] of checks) { const p = got === want; ok += p; console.log(p ? 'PASS' : 'FAIL', label, got); }
 const total = cases.length + 2 + checks.length;
